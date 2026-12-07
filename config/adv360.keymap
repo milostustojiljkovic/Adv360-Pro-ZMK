@@ -63,20 +63,6 @@
             timeout-ms = <28>;
         };
 
-        left_home {
-            bindings = <&kp HOME>;
-            key-positions = <31 32>;
-            timeout-ms = <50>;
-            require-prior-idle-ms = <125>;
-        };
-
-        right_home {
-            bindings = <&kp HOME>;
-            key-positions = <41 42>;
-            timeout-ms = <50>;
-            require-prior-idle-ms = <125>;
-        };
-
         left_opt {
             bindings = <&kp LEFT_ALT>;
             key-positions = <32 30>;
@@ -97,20 +83,6 @@
             bindings = <&mo 2>;
             key-positions = <23 24>;
             timeout-ms = <28>;
-        };
-
-        left_end {
-            bindings = <&kp END>;
-            key-positions = <17 16>;
-            timeout-ms = <50>;
-            require-prior-idle-ms = <125>;
-        };
-
-        right_end {
-            bindings = <&kp END>;
-            key-positions = <24 25>;
-            timeout-ms = <50>;
-            require-prior-idle-ms = <125>;
         };
 
         // Hold c+v: h j k l are arrows, z x s are Shift Option Cmd.
