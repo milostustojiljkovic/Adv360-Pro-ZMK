@@ -19,6 +19,21 @@
             flavor = "tap-preferred";
             bindings = <&kp>, <&kp>;
         };
+
+        // Tap of the c+v combo types "cv"; hold turns on the arrow layer.
+        macro_cv: macro_cv {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &kp C &kp V>;
+        };
+
+        cv_arrows: cv_arrows {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <150>;
+            flavor = "hold-preferred";
+            bindings = <&mo>, <&macro_cv>;
+        };
     };
 
     combos {
@@ -93,6 +108,14 @@
             key-positions = <24 25>;
             timeout-ms = <28>;
         };
+
+        // Hold c+v: h j k l are arrows, z x s are Shift Option Cmd.
+        arrow_layer {
+            bindings = <&cv_arrows 4 0>;
+            key-positions = <49 50>;
+            timeout-ms = <28>;
+            layers = <0 1>;
+        };
     };
 
     keymap {
@@ -142,9 +165,15 @@
             >;
         };
 
-        extra1 {
-            display-name = "Red";
-            status = "reserved";
+        arrows {
+            display-name = "Arrows";
+            bindings = <
+&trans  &trans     &trans     &trans  &trans  &trans  &trans                                          &trans  &trans    &trans      &trans  &trans     &trans  &trans
+&trans  &trans     &trans     &trans  &trans  &trans  &trans                                          &trans  &trans    &trans      &trans  &trans     &trans  &trans
+&trans  &trans     &kp LGUI   &trans  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &kp LEFT  &kp DOWN    &kp UP  &kp RIGHT  &trans  &trans
+&trans  &kp LSHFT  &kp LALT   &trans  &trans  &trans                  &trans      &trans                  &trans    &trans      &trans  &trans     &trans  &trans
+&trans  &trans     &trans     &trans  &trans          &trans  &trans  &trans      &trans  &trans  &trans            &trans      &trans  &trans     &trans  &trans
+            >;
         };
 
         extra2 {
