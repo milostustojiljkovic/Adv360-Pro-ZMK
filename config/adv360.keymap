@@ -38,28 +38,41 @@
         // Mod+1 and Mod+3 switch the Bluetooth profile and move the Magic
         // Trackpad with it. F18 means "the trackpad goes to Linux" and F19
         // "the trackpad goes to the Mac" on both computers: the computer
-        // that has the trackpad releases it, the other one takes it (both
-        // bindings live in nix-conf). Each macro sends its key to the host
-        // of the current profile, switches profile, then sends the key to
-        // the new host.
+        // that has the trackpad releases it, the other one takes it, and a
+        // computer with nothing to do ignores the key (both bindings live
+        // in nix-conf). Each macro first switches to the profile of the
+        // computer that gives the trackpad away and sends the key there,
+        // then switches to the target profile and sends it again. So it
+        // works whichever profile is active, also after Mod+Q or Mod+E.
+        //
+        // The macro always ends on the target profile: &bt BT_SEL only sets
+        // the active profile and returns at once, whether or not that
+        // profile's computer is connected (zmk_ble_prof_select in
+        // app/src/ble.c of the firmware fork in config/west.yml). A key sent
+        // to a profile whose computer is asleep or away is dropped: the HOG
+        // work takes the report from its queue and returns when the profile
+        // has no connection (send_keyboard_report_callback in
+        // app/src/hog.c). A report it leaves in the queue reaches the
+        // target with the next one, as a second press of the same key.
         //
         // The waits: ZMK queues each keyboard report and sends it to the
         // profile that is active when the queue is drained, not when the
-        // report was made (send_keyboard_report_callback in app/src/hog.c of
-        // the firmware fork in config/west.yml), so a switch right after the
-        // tap could carry the key's release to the new host. 150 ms after
-        // the tap lets the queue drain; 300 ms after the switch lets the new
-        // endpoint take over before the second tap. A macro waits wait-ms
-        // after each binding it taps (queue_macro in
-        // app/src/behaviors/behavior_macro.c), and &macro_wait_time changes
-        // that wait for the bindings after it.
+        // report was made (send_keyboard_report_callback again), so a
+        // switch right after the tap could carry the key's release to the
+        // other host. 300 ms after each switch lets the new endpoint take
+        // over before the tap; 150 ms after the first tap lets the queue
+        // drain. A macro waits wait-ms after each binding it taps
+        // (queue_macro in app/src/behaviors/behavior_macro.c), and
+        // &macro_wait_time changes that wait for the bindings after it.
         // https://zmk.dev/docs/keymaps/behaviors/macros
         // https://zmk.dev/docs/keymaps/behaviors/bluetooth
         trackpad_to_linux: trackpad_to_linux {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             bindings
-                = <&macro_wait_time 150>
+                = <&macro_wait_time 300>
+                , <&macro_tap &bt BT_SEL 0>
+                , <&macro_wait_time 150>
                 , <&macro_tap &kp F18>
                 , <&macro_wait_time 300>
                 , <&macro_tap &bt BT_SEL 2>
@@ -71,7 +84,9 @@
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             bindings
-                = <&macro_wait_time 150>
+                = <&macro_wait_time 300>
+                , <&macro_tap &bt BT_SEL 2>
+                , <&macro_wait_time 150>
                 , <&macro_tap &kp F19>
                 , <&macro_wait_time 300>
                 , <&macro_tap &bt BT_SEL 0>
