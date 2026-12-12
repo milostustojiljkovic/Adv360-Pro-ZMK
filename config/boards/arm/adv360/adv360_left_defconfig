@@ -63,8 +63,7 @@ CONFIG_USB_DEVICE_PID=0x0362
 CONFIG_USB_DEVICE_MANUFACTURER="Kinesis Corporation"
 CONFIG_ZMK_HID_REPORT_TYPE_NKRO=y
 # F13-F24 and the intl keys with NKRO: Mod+1 and Mod+3 send F18 and F19
-# (adv360.keymap). On its own line: a comment after the value would make
-# Kconfig reject it.
+# (adv360.keymap).
 CONFIG_ZMK_HID_KEYBOARD_EXTENDED_REPORT=y
 CONFIG_ZMK_HID_CONSUMER_REPORT_USAGES_BASIC=y
 CONFIG_BUILD_OUTPUT_UF2=y
