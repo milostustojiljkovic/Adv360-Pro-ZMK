@@ -34,6 +34,50 @@
             flavor = "hold-preferred";
             bindings = <&mo>, <&macro_cv>;
         };
+
+        // Mod+1 and Mod+3 switch the Bluetooth profile and move the Magic
+        // Trackpad with it. F18 means "the trackpad goes to Linux" and F19
+        // "the trackpad goes to the Mac" on both computers: the computer
+        // that has the trackpad releases it, the other one takes it (both
+        // bindings live in nix-conf). Each macro sends its key to the host
+        // of the current profile, switches profile, then sends the key to
+        // the new host.
+        //
+        // The waits: ZMK queues each keyboard report and sends it to the
+        // profile that is active when the queue is drained, not when the
+        // report was made (send_keyboard_report_callback in app/src/hog.c of
+        // the firmware fork in config/west.yml), so a switch right after the
+        // tap could carry the key's release to the new host. 150 ms after
+        // the tap lets the queue drain; 300 ms after the switch lets the new
+        // endpoint take over before the second tap. A macro waits wait-ms
+        // after each binding it taps (queue_macro in
+        // app/src/behaviors/behavior_macro.c), and &macro_wait_time changes
+        // that wait for the bindings after it.
+        // https://zmk.dev/docs/keymaps/behaviors/macros
+        // https://zmk.dev/docs/keymaps/behaviors/bluetooth
+        trackpad_to_linux: trackpad_to_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings
+                = <&macro_wait_time 150>
+                , <&macro_tap &kp F18>
+                , <&macro_wait_time 300>
+                , <&macro_tap &bt BT_SEL 2>
+                , <&macro_tap &kp F18>
+                ;
+        };
+
+        trackpad_to_mac: trackpad_to_mac {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings
+                = <&macro_wait_time 150>
+                , <&macro_tap &kp F19>
+                , <&macro_wait_time 300>
+                , <&macro_tap &bt BT_SEL 0>
+                , <&macro_tap &kp F19>
+                ;
+        };
     };
 
     combos {
@@ -134,8 +178,8 @@
         mod {
             display-name = "Mod";
             bindings = <
-&none           &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &none                                             &trans           &none  &none       &none       &none  &none  &none
-&none           &none         &none         &none         &none         &none         &bootloader                                       &bootloader      &none  &none       &none       &none  &none  &none
+&none           &trackpad_to_mac  &bt BT_SEL 1  &trackpad_to_linux  &bt BT_SEL 3  &bt BT_SEL 4  &none                                             &trans           &none  &none       &none       &none  &none  &none
+&none           &bt BT_SEL 0  &none         &bt BT_SEL 2  &none         &none         &bootloader                                       &bootloader      &none  &none       &none       &none  &none  &none
 &studio_unlock  &none         &none         &none         &none         &none         &none        &none  &none      &none  &none       &stp STP_BAT     &none  &none       &none       &none  &none  &none
 &none           &none         &none         &none         &macro_ver    &none                             &none      &none                               &none  &none       &none       &none  &none  &none
 &none           &none         &none         &none         &none                       &bt BT_CLR   &none  &none      &none  &bl BL_TOG  &rgb_ug RGB_TOG         &bl BL_DEC  &bl BL_INC  &none  &none  &none
