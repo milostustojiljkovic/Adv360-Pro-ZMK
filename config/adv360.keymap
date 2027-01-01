@@ -85,60 +85,133 @@
         };
     };
 
+    // Two letters pressed together act as one key while both are held. The rules
+    // come from app/src/combo.c of the firmware fork in config/west.yml:
+    //
+    // - require-prior-idle-ms: typing rolls stay letters. A combo is ignored
+    //   when a key other than a modifier went down less than 125 ms before its
+    //   first key. Modifiers and combos themselves do not count, so a second
+    //   combo works right after a modifier combo.
+    // - timeout-ms: both keys have to go down within this time, in any order. A
+    //   letter pressed alone after a pause is sent that much later. It waits
+    //   for the longest timeout of its combos, so a shorter one next to a
+    //   longer one gains nothing: every combo of a hand has the same value. 30
+    //   ms on the left half, 35 on the right, whose keys reach the left half
+    //   over a radio link with a 7.5 ms interval (ZMK_SPLIT_BLE_PREF_INT), so
+    //   two of them can seem up to 7.5 ms further apart than they were.
+    // - layers: only layers where both keys are letters. Layer 1 has letters on
+    //   the left half only, layer 2 (Fn) has digits and brackets, layer 4 has
+    //   arrows. The highest active layer counts, and only for the first key, so
+    //   to use a modifier combo with Fn or the arrows, hold the modifier first.
+    //   Comma and period are not arrows, so Ctrl also works after c+v.
+    //
+    // https://zmk.dev/docs/keymaps/combos
     combos {
         compatible = "zmk,combos";
 
         left_cmd_combo {
             bindings = <&kp LEFT_COMMAND>;
             key-positions = <31 30>;
-            timeout-ms = <28>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
         };
 
         right_cmd_combo {
             bindings = <&kp RIGHT_COMMAND>;
             key-positions = <42 43>;
-            timeout-ms = <28>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0>;
         };
 
         left_control_combo {
             bindings = <&kp LEFT_CONTROL>;
             key-positions = <48 49>;
-            timeout-ms = <28>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
         };
 
         right_control_combo {
             bindings = <&kp RIGHT_CONTROL>;
             key-positions = <56 57>;
-            timeout-ms = <28>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0 4>;
         };
 
         left_opt {
             bindings = <&kp LEFT_ALT>;
             key-positions = <32 30>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
         };
 
         right_opt {
             bindings = <&kp RIGHT_ALT>;
             key-positions = <41 43>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0>;
         };
 
         left_layer_2 {
             bindings = <&mo 2>;
             key-positions = <18 17>;
-            timeout-ms = <28>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
         };
 
         right_layer_2 {
             bindings = <&mo 2>;
             key-positions = <23 24>;
-            timeout-ms = <28>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0>;
+        };
+
+        // d+f and j+k hold F21, e+w and i+o hold F22. The computer decides what
+        // a tap and a hold of these two keys do.
+        left_f21 {
+            bindings = <&kp F21>;
+            key-positions = <31 32>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
+        };
+
+        right_f21 {
+            bindings = <&kp F21>;
+            key-positions = <41 42>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0>;
+        };
+
+        left_f22 {
+            bindings = <&kp F22>;
+            key-positions = <17 16>;
+            timeout-ms = <30>;
+            require-prior-idle-ms = <125>;
+            layers = <0 1>;
+        };
+
+        right_f22 {
+            bindings = <&kp F22>;
+            key-positions = <24 25>;
+            timeout-ms = <35>;
+            require-prior-idle-ms = <125>;
+            layers = <0>;
         };
 
         // Hold c+v: h j k l are arrows, z x s are Shift Option Cmd.
         arrow_layer {
             bindings = <&cv_arrows 4 0>;
             key-positions = <49 50>;
-            timeout-ms = <50>;
+            timeout-ms = <30>;
             require-prior-idle-ms = <125>;
             layers = <0 1>;
         };
