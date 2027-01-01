@@ -25,6 +25,38 @@
             bindings = <&mo>, <&macro_cv>;
         };
 
+        // What the letter pairs for F21 and F22 do: hold the key, and hold layer
+        // 5 with it. No letter combo is active on layer 5, so a roll over two
+        // other keys stays two letters. Without it, j+k during d+f would press
+        // F21 a second time, and letting go of j would release the F21 that d+f
+        // still holds: an ordinary key has no press count (app/src/hid.c). With
+        // wait-ms 0 all steps run at once: the key is down before the layer is
+        // on, and the layer is off before the key is up. Only while another
+        // macro runs do they wait for its end, up to about a second after
+        // Mod+1, Mod+3 or Mod+V, as all macros share one queue
+        // (app/src/behavior_queue.c).
+        hold_f21: hold_f21 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            bindings
+                = <&macro_press &kp F21 &mo 5>
+                , <&macro_pause_for_release>
+                , <&macro_release &mo 5 &kp F21>
+                ;
+        };
+
+        hold_f22: hold_f22 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            bindings
+                = <&macro_press &kp F22 &mo 5>
+                , <&macro_pause_for_release>
+                , <&macro_release &mo 5 &kp F22>
+                ;
+        };
+
         // Mod+1 and Mod+3 switch the Bluetooth profile and move the Magic
         // Trackpad with it. F18 means "the trackpad goes to Linux" and F19
         // "the trackpad goes to the Mac" on both computers: the computer
@@ -90,8 +122,8 @@
     //
     // - require-prior-idle-ms: typing rolls stay letters. A combo is ignored
     //   when a key other than a modifier went down less than 125 ms before its
-    //   first key. Modifiers and combos themselves do not count, so a second
-    //   combo works right after a modifier combo.
+    //   first key. Modifiers do not count, so a second combo works right after
+    //   a modifier combo. F21 and F22 count.
     // - timeout-ms: both keys have to go down within this time, in any order. A
     //   letter pressed alone after a pause is sent that much later. It waits
     //   for the longest timeout of its combos, so a shorter one next to a
@@ -101,8 +133,9 @@
     //   two of them can seem up to 7.5 ms further apart than they were.
     // - layers: only layers where both keys are letters. Layer 1 has letters on
     //   the left half only, layer 2 (Fn) has digits and brackets, layer 4 has
-    //   arrows. The highest active layer counts, and only for the first key, so
-    //   to use a modifier combo with Fn or the arrows, hold the modifier first.
+    //   arrows, and layer 5 is there to turn the combos off. The highest active
+    //   layer counts, and only for the first key, so to use a modifier combo
+    //   with another layer, hold the modifier first.
     //   Comma and period are not arrows, so Ctrl also works after c+v.
     //
     // https://zmk.dev/docs/keymaps/combos
@@ -174,9 +207,10 @@
         };
 
         // d+f and j+k hold F21, e+w and i+o hold F22. The computer decides what
-        // a tap and a hold of these two keys do.
+        // a tap and a hold of these two keys do. While one is held, every letter
+        // combo is off (layer 5).
         left_f21 {
-            bindings = <&kp F21>;
+            bindings = <&hold_f21>;
             key-positions = <31 32>;
             timeout-ms = <30>;
             require-prior-idle-ms = <125>;
@@ -184,7 +218,7 @@
         };
 
         right_f21 {
-            bindings = <&kp F21>;
+            bindings = <&hold_f21>;
             key-positions = <41 42>;
             timeout-ms = <35>;
             require-prior-idle-ms = <125>;
@@ -192,7 +226,7 @@
         };
 
         left_f22 {
-            bindings = <&kp F22>;
+            bindings = <&hold_f22>;
             key-positions = <17 16>;
             timeout-ms = <30>;
             require-prior-idle-ms = <125>;
@@ -200,7 +234,7 @@
         };
 
         right_f22 {
-            bindings = <&kp F22>;
+            bindings = <&hold_f22>;
             key-positions = <24 25>;
             timeout-ms = <35>;
             require-prior-idle-ms = <125>;
@@ -275,9 +309,16 @@
             >;
         };
 
-        extra2 {
-            display-name = "Purple";
-            status = "reserved";
+        // On while F21 or F22 is held by a letter pair (hold_f21, hold_f22).
+        pair_held {
+            display-name = "Pair held";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans                                  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans                                  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans          &trans  &trans  &trans  &trans  &trans
+            >;
         };
 
         extra3 {
